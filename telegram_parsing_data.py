@@ -1,11 +1,9 @@
 from telethon.sync import TelegramClient
 import os, time, logging
 
-# показывает паузы Telegram (FloodWait) вида 'Sleeping for 300s'
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 
 def _load_env(path=".env"):
-    """Мини-загрузчик .env, чтобы ключи не лежали в коде (без лишних зависимостей)."""
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             for line in f:
@@ -16,17 +14,16 @@ def _load_env(path=".env"):
 
 
 _load_env()
-API_ID = int(os.environ["TG_API_ID"])     # из .env (my.telegram.org)
-API_HASH = os.environ["TG_API_HASH"]      # из .env; .env в git не попадает
-CHANNEL = "itmarket_uz"          # username или точное название канала
-OUT_DIR = "resumes_pdfs"               # папка для файлов
+API_ID = int(os.environ["TG_API_ID"])    
+API_HASH = os.environ["TG_API_HASH"]     
+CHANNEL = "itmarket_uz"       
+OUT_DIR = "resumes_pdfs"         
 
 os.makedirs(OUT_DIR, exist_ok=True)
 
 client = TelegramClient("session", API_ID, API_HASH, flood_sleep_threshold=600)
 
 def find_channel():
-    # Сначала пробуем как username, затем ищем по названию среди своих чатов
     try:
         return client.get_entity(CHANNEL)
     except Exception:
@@ -46,9 +43,9 @@ with client:
             if os.path.exists(path):
                 continue
             print(f"{count + 1}. {path} ({msg.file.size / 1e6:.1f} МБ)...", flush=True)
-            tmp = path + ".part"            # недокачанный файл останется .part
+            tmp = path + ".part"          
             msg.download_media(tmp)
-            os.replace(tmp, path)           # готовый файл получает имя .pdf
+            os.replace(tmp, path)          
             count += 1
             time.sleep(0.5)
     print("Готово, скачано:", count)
