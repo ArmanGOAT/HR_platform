@@ -24,13 +24,26 @@ Then open:
 
 | What | Address |
 |---|---|
-| Web app (placeholder for now) | http://localhost:3000 |
+| Web app | http://localhost:3000 |
 | Gateway health | http://localhost:8000/api/health |
 | MinIO console (development) | http://localhost:9001 |
 
 All services are healthy when `/api/health` returns `"status": "ok"`.
 
 Stop: `docker compose down`. Stop and delete all stored data: `docker compose down -v`.
+
+### Working on the web app
+
+Requirements: Node.js 22+. The backend runs in Docker, the web app runs on Vite with instant reload:
+
+```bash
+docker compose up -d gateway   # starts the gateway and everything it needs
+cd services/web
+npm install
+npm run dev                    # http://localhost:5173, /api is forwarded to the gateway
+```
+
+React + TypeScript + Tailwind CSS. `npm run build` type-checks the code and builds `dist/`.
 
 ## Services
 
