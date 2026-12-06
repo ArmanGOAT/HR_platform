@@ -22,11 +22,11 @@ Every non-2xx response has this body:
 
 | HTTP | `code` examples |
 |---|---|
-| 400 | `bad_request`, `empty_query` |
+| 400 | `bad_request`, `empty_query`, `consent_required`, `too_many_files`, `empty_file` |
 | 404 | `not_found` |
 | 413 | `file_too_large` |
 | 415 | `unsupported_file_type` |
-| 503 | `search_unavailable`, `storage_unavailable` |
+| 503 | `search_unavailable`, `storage_unavailable`, `queue_unavailable`, `db_unavailable` |
 
 ## Types
 
@@ -37,7 +37,7 @@ type Section = "summary" | "experience" | "project" | "education" | "skills" | "
 
 interface Resume {
   id: string;                       // sha256 hex (64 chars)
-  source: "upload" | "telegram" | "djinni";
+  source: "upload" | "telegram";
   status: ResumeStatus;
   error: string | null;             // set when status = "failed"
   language: Language | null;        // null until processed
@@ -47,8 +47,8 @@ interface Resume {
   title: string | null;             // detected headline, e.g. "Junior Data Scientist"
   skills: string[];                 // normalized skills, e.g. ["Python", "SQL"]
   experience_years: number | null;
-  created_at: string;
-  updated_at: string;
+  uploaded_at: string;              // for Telegram resumes: the post date
+  processed_at: string | null;      // null until ingest has finished
 }
 
 interface Chunk {
@@ -106,26 +106,45 @@ later versions add `bm25`, `encoder-v1`, … without changing the web app.
 
 ### `POST /api/resumes` — upload
 
-`multipart/form-data`, field `files` (one or more).
-Accepted: `.pdf`, `.docx`, `.png`, `.jpg`, `.jpeg`. Max **10 MB per file**, max **20 files per request**.
+`multipart/form-data` with two fields:
 
-Response `202 Accepted`, items in the **same order** as the uploaded files:
+| Field | Required | Meaning |
+|---|---|---|
+| `files` | yes, 1–20 | the resume files |
+| `consent` | yes, `true` | the candidate agrees to processing; without it → `400 consent_required` |
+
+Accepted: `.pdf`, `.docx`, `.png`, `.jpg`, `.jpeg`, max **10 MB per file**. The type is checked
+by the file **content** (its first bytes), not only by the name: a `.txt` renamed to `.pdf` is rejected.
+
+Response `202 Accepted`, one item per file, in the **same order** as the files. A file that
+cannot be accepted gets an `error` instead of an `id`; the other files are still accepted:
 
 ```json
 {
   "items": [
     { "id": "9f2c…", "status": "queued", "duplicate": false },
-    { "id": "41ab…", "status": "ready",  "duplicate": true }
+    { "id": "41ab…", "status": "ready",  "duplicate": true },
+    { "error": { "code": "unsupported_file_type", "message": "Only PDF, DOCX, PNG and JPG files are accepted." } }
   ]
 }
 ```
 
-The gateway stores the file in MinIO (`raw/<id>`), creates the Postgres row and puts an
-ingest job in the queue. Processing is asynchronous: the client polls `GET /api/resumes/{id}`.
+If **no** file is accepted, the response is the error of the first file (`413` or `415`) instead of `202`.
+
+What the gateway does for each file, in this order:
+1. checks size and type, computes the SHA-256 id;
+2. stores the original in MinIO, bucket `raw-pii`, key = id (the original file name is not kept);
+3. creates the Postgres row with status `queued`;
+4. puts an ingest job in the Redis queue.
+
+Duplicates: the same file again returns the existing id and status with `"duplicate": true`.
+If that resume had `failed`, it is queued again — re-uploading is the way to retry.
+
+Processing is asynchronous: the client polls `GET /api/resumes/{id}`.
 
 ### `GET /api/resumes`
 
-Query: `status`, `language`, `q` (substring in title/skills), `limit` (default 50, max 200), `offset`.
+Query: `status`, `language`, `limit` (default 50, max 200), `offset`.
 
 ```json
 { "total": 1240, "items": [ /* Resume */ ] }
