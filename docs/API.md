@@ -1,6 +1,6 @@
 # HR Platform — API contract (v1)
 
-This is the contract between the **web app** (`services/ui`) and the **gateway** service.
+This is the contract between the **web app** (`services/web`) and the **gateway** service.
 The web app talks only to the gateway; the gateway talks to Postgres, MinIO, the ingest
 queue and the search service. Any change here must be agreed by both sides.
 
@@ -26,7 +26,7 @@ Every non-2xx response has this body:
 | 404 | `not_found` |
 | 413 | `file_too_large` |
 | 415 | `unsupported_file_type` |
-| 503 | `search_unavailable`, `storage_unavailable`, `queue_unavailable`, `db_unavailable` |
+| 503 | `search_unavailable`, `storage_unavailable`, `queue_unavailable`, `db_unavailable`, `market_not_ready` |
 
 ## Types
 
@@ -150,7 +150,7 @@ Query: `status`, `language`, `limit` (default 50, max 200), `offset`.
 { "total": 1240, "items": [ /* Resume */ ] }
 ```
 
-Sorted by `created_at` descending.
+Sorted by `uploaded_at` descending.
 
 ### `GET /api/resumes/{id}`
 
@@ -237,3 +237,143 @@ HR marks a search result. These labels feed the offline evaluation set.
 
 `label` is `"relevant"` or `"not_relevant"`. Sending again for the same
 (`search_id`, `resume_id`) replaces the label. Response `201`: `{ "id": "fb_…" }`.
+
+## Market radar (draft)
+
+Demand and supply of skills in the Uzbek IT job market. Why and how it is measured:
+[DESIGN_DOC.md, part III](DESIGN_DOC.md); how the numbers are built: [ARCHITECTURE.md, 9.5](ARCHITECTURE.md).
+
+The gateway only **reads** aggregates that the offline pipeline has already computed, so these calls are fast.
+Until the first pipeline run, every market endpoint answers `503 market_not_ready`.
+
+Terms used below (after removing duplicate posts):
+
+| Field | Meaning |
+|---|---|
+| `demand` | number of vacancies that ask for the skill or role in the period |
+| `supply` | number of resumes with the skill, one per person |
+| `gap_index` | share of vacancies with the skill ÷ share of resumes with the skill; above 1 = fewer candidates than demand |
+| `growth` | change of the share of vacancies vs the same period a year earlier (`0.25` = +25 %) |
+| `share` | share of all vacancies of the year that ask for the skill or role (`0.11` = 11 %) |
+| `forecast` | expected `share` for the next year with an 80 % interval; assumes the trend continues |
+
+Skills mentioned fewer than `min_count` times (default 10) are not returned: such numbers are noise.
+All numbers in the examples are made up.
+
+A role is a profession: `backend`, `frontend`, `fullstack`, `mobile`, `data`, `devops`, `qa`, `design`, `management`, `other`.
+The final list is fixed after the data check.
+
+```ts
+interface Forecast {
+  year: number;            // the forecast year, e.g. 2027
+  share: number;           // expected share of vacancies
+  low: number;             // 80 % interval, lower bound
+  high: number;            // 80 % interval, upper bound
+  model: string;           // "demand-forecast"
+  version: string;         // e.g. "v1"
+  backtest_mae: number;    // mean error of the share on past years (0.012 = 1.2 percentage points)
+}
+```
+
+`forecast` is `null` when the series is too short or too rare (fewer than 20 vacancies in any of the last three years).
+The forecast is only one year ahead.
+
+### `GET /api/market/overview`
+
+```json
+{
+  "updated_at": "2026-12-06T10:00:00Z",
+  "quarter": "2026-Q4",
+  "sources": [
+    { "id": "uzdev_jobs", "kind": "telegram", "side": "demand", "items": 7900, "from": "2018-07", "to": "2026-12" },
+    { "id": "itmarket_uz", "kind": "telegram", "side": "demand", "items": 1200, "from": "2021-10", "to": "2026-12" },
+    { "id": "resumes", "kind": "platform", "side": "supply", "items": 1959, "from": "2021-10", "to": "2026-12" }
+  ],
+  "rising":   [ { "skill": "Go", "growth": 0.42, "demand": 38 } ],
+  "falling":  [ { "skill": "PHP", "growth": -0.31, "demand": 21 } ],
+  "shortage": [ { "skill": "Kubernetes", "gap_index": 3.1, "demand": 40, "supply": 6 } ],
+  "levels":   { "intern": 0.08, "junior": 0.31, "middle": 0.42, "senior": 0.16, "lead": 0.03 },
+  "remote_share": 0.27,
+  "forecast": {
+    "year": 2027,
+    "rising_roles": [ { "role": "data", "share": 0.12, "low": 0.10, "high": 0.15, "share_now": 0.11 } ],
+    "rising_skills": [ { "skill": "Go", "share": 0.06, "low": 0.04, "high": 0.08, "share_now": 0.05 } ]
+  }
+}
+```
+
+`forecast.rising_*` lists the roles and skills whose forecast share is the highest above the current one (`share_now`).
+`forecast` is `null` until the forecast step has run.
+
+### `GET /api/market/skills`
+
+Query: `sort` = `demand` | `growth` | `gap` (default `demand`), `quarter` (default: the latest),
+`limit` (default 50, max 200), `min_count` (default 10).
+
+```json
+{
+  "quarter": "2026-Q4",
+  "total": 120,
+  "items": [
+    { "skill": "Python", "demand": 64, "supply": 210, "gap_index": 0.8, "growth": 0.05 }
+  ]
+}
+```
+
+### `GET /api/market/skills/{skill}`
+
+`skill` is the normalized name, e.g. `Python`, `Node.js`. Unknown or too rare skill → `404 not_found`.
+
+```json
+{
+  "skill": "Python",
+  "series": [
+    { "quarter": "2025-Q4", "demand": 58, "supply": 190 },
+    { "quarter": "2026-Q4", "demand": 64, "supply": 210 }
+  ],
+  "levels": { "junior": 0.35, "middle": 0.45, "senior": 0.20 },
+  "remote_share": 0.31,
+  "yearly": [
+    { "year": 2025, "demand": 230, "share": 0.21 },
+    { "year": 2026, "demand": 252, "share": 0.22 }
+  ],
+  "forecast": { "year": 2027, "share": 0.23, "low": 0.20, "high": 0.26,
+                "model": "demand-forecast", "version": "v1", "backtest_mae": 0.012 },
+  "levels": { "junior": 0.35, "middle": 0.45, "senior": 0.20 },
+  "remote_share": 0.31,
+  "neighbors": [ { "skill": "Django", "similarity": 0.81 }, { "skill": "FastAPI", "similarity": 0.77 } ],
+  "parser": { "model": "vacancy-parser", "version": "v1" }
+}
+```
+
+`series` is quarterly (demand and supply), `yearly` is the share of vacancies by year; the chart draws
+`yearly` as a line and `forecast` as a dashed point with its interval.
+
+`neighbors` come from the skill embeddings of the latest year: skills that appear in similar contexts,
+used for "what can replace a rare requirement".
+
+### `GET /api/market/roles`
+
+All roles with their yearly shares and forecast. There are about ten roles, so the series come in one response.
+
+```json
+{
+  "updated_at": "2026-12-06T10:00:00Z",
+  "items": [
+    {
+      "role": "data",
+      "demand": 118,
+      "share": 0.11,
+      "growth": 0.22,
+      "yearly": [
+        { "year": 2025, "demand": 96, "share": 0.09 },
+        { "year": 2026, "demand": 118, "share": 0.11 }
+      ],
+      "forecast": { "year": 2027, "share": 0.12, "low": 0.10, "high": 0.15,
+                    "model": "demand-forecast", "version": "v1", "backtest_mae": 0.012 }
+    }
+  ]
+}
+```
+
+`demand`, `share` and `growth` are for the latest year in the data; `growth` compares it with the year before.
