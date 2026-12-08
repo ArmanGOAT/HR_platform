@@ -1,0 +1,9 @@
+/* Tailwind generates only the utility classes the components actually use. */
+@import "tailwindcss";
+
+@layer base {
+  /* Light by default; dark colors when the system is in dark mode (the "dark:" classes). */
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  }
+}

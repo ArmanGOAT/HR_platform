@@ -113,11 +113,8 @@ services:
       minio:
         condition: service_healthy
 
-  web:                          # placeholder page for now; the real web app replaces it
-    image: nginx:1.27-alpine
-    volumes:
-      - ./services/web/placeholder:/usr/share/nginx/html:ro
-      - ./services/web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  web:                          # React app (services/web) served by nginx; nginx forwards /api to the gateway
+    build: ./services/web
     ports:
       - "127.0.0.1:3000:80"
     depends_on:
