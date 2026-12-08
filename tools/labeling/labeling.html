@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Разметка резюме</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 Arial, sans-serif; color: #111; background: #f3f3f3; }
+  button, select { font: inherit; padding: 8px 14px; border: 1px solid #888; border-radius: 6px;
+                   background: #fff; cursor: pointer; }
+  button:not(.grade):hover { background: #e8e8e8; }
+  .grade:hover { filter: brightness(0.93); }
+  .hidden { display: none !important; }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  #top { background: #fff; padding: 10px 16px; border-bottom: 2px solid #ccc; }
+  #top .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+  #bar { flex: 1; min-width: 150px; height: 18px; background: #ddd; border-radius: 9px; overflow: hidden; }
+  #barFill { height: 100%; width: 0; background: #2e8b3d; }
+  #warn { color: #a00; font-size: 14px; }
+  #columns { flex: 1; display: flex; gap: 12px; padding: 12px 16px; min-height: 0; }
+  .col { flex: 1; background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 14px;
+         overflow-y: auto; min-width: 0; }
+  .col h2 { margin: 0 0 8px; font-size: 18px; }
+  #vacText { white-space: pre-wrap; }
+  .chip { display: inline-block; background: #dbeafe; border-radius: 12px; padding: 2px 10px; margin: 2px; }
+  .section h3 { margin: 14px 0 2px; font-size: 15px; color: #555; text-transform: uppercase; }
+  .section p { margin: 0; white-space: pre-wrap; }
+  #bottom { background: #fff; padding: 10px 16px; border-top: 2px solid #ccc; }
+  #grades { display: flex; gap: 12px; }
+  .grade { flex: 1; font-size: 20px; font-weight: bold; padding: 12px 8px; border: 3px solid transparent; }
+  .g0 { background: #f8c9c9; } .g1 { background: #fbe9a0; } .g2 { background: #bfe6c3; }
+  .grade.current { border-color: #000; box-shadow: 0 0 0 3px #fff inset; }
+  .small { font-size: 14px; color: #555; margin-top: 6px; }
+  #resumeHead { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+                flex-wrap: wrap; position: sticky; top: -14px; background: #fff; padding: 4px 0;
+                margin-bottom: 6px; border-bottom: 1px solid #ddd; }
+  #resumeHead h2 { margin: 0; }
+  #resumeHead button { padding: 4px 10px; font-size: 15px; }
+  #allDone { padding: 12px; border-radius: 8px; margin-top: 8px; font-weight: bold; text-align: center; }
+  #doneVacancy { background: #d5f0d8; padding: 6px 12px; border-radius: 6px; margin-bottom: 8px;
+                 font-weight: bold; }
+  #doneVacancy button { padding: 4px 10px; margin-left: 8px; }
+  #allDone { background: #2e8b3d; color: #fff; font-size: 20px; }
+  #instruction { max-width: 820px; margin: 0 auto; padding: 20px; }
+  #instruction .card { background: #fff; padding: 20px 28px; border-radius: 8px; }
+  #instruction h2 { margin-top: 24px; }
+  #instruction li { margin-bottom: 6px; }
+  #start { font-size: 22px; font-weight: bold; background: #2e8b3d; color: #fff; padding: 16px 32px; margin: 16px 0; }
+  #notice { padding: 40px; font-size: 22px; }
+</style>
+</head>
+<body>
+
+<div id="notice" class="hidden"></div>
+
+<div id="instruction" class="hidden">
+  <div class="card">
+    <h1 id="hello"></h1>
+    <p>Мы проверяем, насколько резюме подходят к вакансиям. Это помогает проверить нашу
+       поисковую систему. Ваши ответы очень важны. Спасибо!</p>
+
+    <h2>Как это работает</h2>
+    <p>Слева — вакансия, справа — одно резюме. Прочитайте оба текста и нажмите одну из трёх кнопок.
+       Следующее резюме откроется само. Всё, что вы сделали, автоматически сохраняется в этом браузере.</p>
+
+    <h2>Оценки</h2>
+    <p>Пример вакансии: <b>«Python backend developer, Django, PostgreSQL, 3+ years»</b>.</p>
+    <ul>
+      <li><b>2 — Подходит.</b> Такая же работа, есть почти все главные навыки, уровень близкий.
+          Пример: backend-разработчик, 4 года с Python, Django и PostgreSQL.
+          Вы бы позвали этого человека на собеседование.</li>
+      <li><b>1 — Частично подходит.</b> Похожая работа, или та же работа, но не хватает нескольких важных
+          навыков, или уровень заметно другой. Примеры: Java backend-разработчик с опытом 5 лет
+          (другой язык, та же работа); Python-разработчик с опытом 1 год и без баз данных.</li>
+      <li><b>0 — Не подходит.</b> Другая профессия или область, почти нет общих навыков.
+          Примеры: графический дизайнер (Figma, Photoshop); бухгалтер.</li>
+    </ul>
+
+    <h2>Правила</h2>
+    <ul>
+      <li>Оценивайте только по тому, что написано.</li>
+      <li>Метки [NAME], [EMAIL], [PHONE] — это скрытые личные данные. Не обращайте на них внимания.</li>
+      <li>Не ищите этого человека в интернете.</li>
+      <li>Если сомневаетесь между двумя оценками, выберите меньшую.</li>
+      <li>Пустое или нечитаемое резюме — это 0.</li>
+      <li>Не думайте слишком долго: 30–60 секунд на резюме — нормально. Делайте перерывы.</li>
+    </ul>
+
+    <h2>Шпаргалка по технологиям</h2>
+    <ul>
+      <li><b>Бэкенд</b> (серверная часть сайта): Python, Java, Go, C#, PHP, Node.js; Django, Flask, FastAPI, Spring, Laravel, .NET, Express.</li>
+      <li><b>Фронтенд</b> (то, что видно в браузере): JavaScript, TypeScript, React, Vue, Angular, HTML, CSS.</li>
+      <li><b>Мобильные приложения:</b> Kotlin, Swift, Flutter, React Native, Android, iOS.</li>
+      <li><b>Данные и ИИ:</b> SQL, Python, pandas, Machine Learning, Power BI, Tableau.</li>
+      <li><b>DevOps</b> (серверы и выкладка): Docker, Kubernetes, Linux, CI/CD, AWS.</li>
+      <li><b>Тестирование (QA):</b> ручное тестирование, Selenium, Postman.</li>
+      <li><b>Дизайн:</b> Figma, UI/UX, Photoshop.</li>
+      <li><b>Одно и то же, разные названия:</b> Postgres = PostgreSQL, JS = JavaScript, TS = TypeScript, K8s = Kubernetes, Golang = Go.</li>
+      <li><b>Уровни:</b> Intern / Junior (до 1 года) → Middle (2–4 года) → Senior (5+ лет) → Lead.</li>
+    </ul>
+
+    <h2>Сохранение и отправка</h2>
+    <ul>
+      <li>Нажмите «Сохранить метки в файл». В папке «Загрузки» появится файл <b id="fileName"></b>.
+          Отправьте этот файл <span class="sendTo"></span> в Telegram.</li>
+      <li>Сделайте это, когда закончите, и ещё каждый день — как запасную копию.</li>
+      <li>Если Telegram или компьютер предупреждает, что html-файл может быть опасным, — это обычное
+          предупреждение для таких файлов. Нажмите «Открыть» / «Всё равно открыть». Файл безопасный:
+          в нём только текст и кнопки, он ничего не отправляет в интернет.</li>
+      <li>Работайте в одном и том же браузере на одном компьютере. Не используйте режим инкогнито.
+          Не переименовывайте и не перемещайте этот html-файл.</li>
+    </ul>
+
+    <h2>Конфиденциальность</h2>
+    <p>Не пересылайте этот файл никому, кроме <span class="sendTo"></span>. После проекта удалите его.</p>
+
+    <button id="start">Понятно, начать</button>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div id="top">
+    <div class="row">
+      <b id="who"></b>
+      <div id="bar"><div id="barFill"></div></div>
+      <span id="progressText"></span>
+    </div>
+    <div class="row">
+      <button id="btnHelp">Инструкция</button>
+      <button id="btnSave">Сохранить метки в файл</button>
+      <button id="btnLoad">Загрузить метки из файла</button>
+      <input type="file" id="fileInput" accept=".json" class="hidden">
+      <span id="message"></span>
+      <span id="warn" class="hidden">Браузер не может хранить прогресс. Сохраняйте метки в файл как можно чаще!</span>
+    </div>
+    <div class="row">
+      <button id="btnPrevVac">◀</button>
+      <b id="vacTitle"></b>
+      <button id="btnNextVac">▶</button>
+      <select id="vacSelect"></select>
+    </div>
+  </div>
+
+  <div id="columns">
+    <div class="col">
+      <h2>Вакансия</h2>
+      <div id="skills"></div>
+      <div id="vacText"></div>
+    </div>
+    <div class="col" id="resumeCol">
+      <div id="resumeHead">
+        <h2 id="resumeTitle"></h2>
+        <div>
+          <button id="btnPrev">◀ Предыдущее резюме</button>
+          <button id="btnNext">Следующее резюме ▶</button>
+          <button id="btnUnlabeled">К неразмеченному</button>
+        </div>
+      </div>
+      <div id="doneVacancy" class="hidden">
+        Эта вакансия готова! <button id="btnNextVacancy">Следующая вакансия</button>
+      </div>
+      <div id="resumeBody"></div>
+    </div>
+  </div>
+
+  <div id="bottom">
+    <div id="grades">
+      <button class="grade g0" data-grade="0">0 — Не подходит</button>
+      <button class="grade g1" data-grade="1">1 — Частично подходит</button>
+      <button class="grade g2" data-grade="2">2 — Подходит</button>
+    </div>
+    <div class="small">Клавиши: 0, 1, 2 — оценка; ← → — прошлое и следующее резюме. Ошиблись? Нажмите «◀ Предыдущее резюме» и выберите другую оценку.</div>
+    <div id="allDone" class="hidden"></div>
+  </div>
+</div>
+
+<script id="pack" type="application/json">__PACK__</script>
+<script>
+var SECTION_NAMES = {summary: "Кратко", experience: "Опыт", project: "Проекты",
+                     education: "Образование", skills: "Навыки", other: "Другое"};
+var pack, labels = {}, storageOk = true;
+var vi = 0, ri = 0;  // current vacancy and resume index
+
+function $(id) { return document.getElementById(id); }
+
+function make(tag, text, className) {
+  var node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;  // textContent only: texts come from Telegram
+  if (className) node.className = className;
+  return node;
+}
+
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+function show(id, visible) { $(id).classList.toggle("hidden", !visible); }
+
+// ---------- labels and storage ----------
+
+function storageKey() { return "labels:" + pack.pack_id; }
+
+function keyOf(vacancy, candidate) { return vacancy.id + "|" + candidate.resume_id; }
+
+function loadFromStorage() {
+  try {
+    var saved = localStorage.getItem(storageKey());
+    if (saved) labels = JSON.parse(saved);
+  } catch (e) { storageOk = false; }  // e.g. blocked storage: keep working in memory
+}
+
+function saveToStorage() {
+  try { localStorage.setItem(storageKey(), JSON.stringify(labels)); }
+  catch (e) { storageOk = false; show("warn", true); }
+}
+
+function labelOf(vacancy, candidate) { return labels[keyOf(vacancy, candidate)]; }
+
+function doneCount(vacancy) {
+  return vacancy.candidates.filter(function (c) { return labelOf(vacancy, c) !== undefined; }).length;
+}
+
+function totalCount() {
+  return pack.vacancies.reduce(function (sum, v) { return sum + v.candidates.length; }, 0);
+}
+
+function totalDone() {
+  return pack.vacancies.reduce(function (sum, v) { return sum + doneCount(v); }, 0);
+}
+
+// ---------- moving around ----------
+
+function vacancy() { return pack.vacancies[vi]; }
+
+function firstUnlabeled(v) {
+  for (var i = 0; i < v.candidates.length; i++) {
+    if (labelOf(v, v.candidates[i]) === undefined) return i;
+  }
+  return -1;
+}
+
+function firstUnfinishedVacancy() {
+  for (var i = 0; i < pack.vacancies.length; i++) {
+    if (firstUnlabeled(pack.vacancies[i]) !== -1) return i;
+  }
+  return 0;  // everything is labeled
+}
+
+function goToVacancy(index) {
+  vi = Math.max(0, Math.min(pack.vacancies.length - 1, index));
+  var first = firstUnlabeled(vacancy());
+  ri = first === -1 ? 0 : first;
+  render();
+}
+
+function goToResume(index) {
+  var count = vacancy().candidates.length;
+  ri = Math.max(0, Math.min(count - 1, index));
+  render();
+}
+
+function nextUnlabeledAfter(v, start) {
+  // look forward from start, then wrap around to the beginning
+  var n = v.candidates.length;
+  for (var step = 1; step <= n; step++) {
+    var i = (start + step) % n;
+    if (labelOf(v, v.candidates[i]) === undefined) return i;
+  }
+  return -1;
+}
+
+function setLabel(grade) {
+  var v = vacancy();
+  labels[keyOf(v, v.candidates[ri])] = grade;
+  saveToStorage();
+  var next = nextUnlabeledAfter(v, ri);
+  if (next !== -1) ri = next;
+  render();
+}
+
+// ---------- drawing ----------
+
+function renderVacancyList() {
+  var select = $("vacSelect");
+  clear(select);
+  pack.vacancies.forEach(function (v, i) {
+    var done = doneCount(v), total = v.candidates.length;
+    var start = v.text.replace(/\s+/g, " ").slice(0, 50);
+    var mark = done === total ? "✓ " : "";
+    var option = make("option", mark + (i + 1) + ". " + start + "… — " + done + "/" + total);
+    option.value = i;
+    select.appendChild(option);
+  });
+  select.value = vi;
+}
+
+function renderResume(v) {
+  clear($("resumeBody"));
+  if (v.candidates.length === 0) {
+    $("resumeTitle").textContent = "Для этой вакансии нет резюме";
+    return;
+  }
+  var candidate = v.candidates[ri];
+  $("resumeTitle").textContent = "Резюме " + (ri + 1) + " из " + v.candidates.length;
+  candidate.chunks.forEach(function (chunk) {
+    var box = make("div", undefined, "section");
+    box.appendChild(make("h3", SECTION_NAMES[chunk.section] || "Другое"));
+    box.appendChild(make("p", chunk.text));
+    $("resumeBody").appendChild(box);
+  });
+  if (candidate.chunks.length === 0) $("resumeBody").appendChild(make("p", "(пустое резюме)"));
+  $("resumeCol").scrollTop = 0;
+}
+
+function renderGrades(v) {
+  var current = v.candidates.length ? labelOf(v, v.candidates[ri]) : undefined;
+  document.querySelectorAll(".grade").forEach(function (button) {
+    button.classList.toggle("current", Number(button.dataset.grade) === current);
+  });
+}
+
+function render() {
+  var v = vacancy();
+  $("who").textContent = "Разметчик: " + pack.labeler;
+  var done = totalDone(), total = totalCount();
+  $("progressText").textContent = "Размечено " + done + " из " + total;
+  $("barFill").style.width = (total ? 100 * done / total : 0) + "%";
+  $("vacTitle").textContent = "Вакансия " + (vi + 1) + " из " + pack.vacancies.length;
+  renderVacancyList();
+
+  $("vacText").textContent = v.text;
+  clear($("skills"));
+  if (v.skills.length) {
+    $("skills").appendChild(make("b", "Что ищут: "));
+    v.skills.forEach(function (skill) { $("skills").appendChild(make("span", skill, "chip")); });
+  }
+  renderResume(v);
+  renderGrades(v);
+
+  show("doneVacancy", doneCount(v) === v.candidates.length);
+  show("allDone", total > 0 && done === total);
+  $("allDone").textContent = "Всё готово! Нажмите «Сохранить метки в файл» и отправьте файл " +
+                             pack.send_to + " в Telegram.";
+}
+
+// ---------- files ----------
+
+function say(text) { $("message").textContent = text; }
+
+function exportLabels() {
+  var list = [];
+  pack.vacancies.forEach(function (v) {
+    v.candidates.forEach(function (c) {
+      var label = labelOf(v, c);
+      if (label !== undefined) list.push({vacancy_id: v.id, resume_id: c.resume_id, label: label});
+    });
+  });
+  var data = {pack_id: pack.pack_id, labeler: pack.labeler,
+              exported_at: new Date().toISOString(), labels: list};
+  var blob = new Blob([JSON.stringify(data, null, 1)], {type: "application/json"});
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "labels_" + pack.labeler + ".json";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+  say("Файл сохранён в «Загрузки». Отправьте его " + pack.send_to + " в Telegram.");
+}
+
+function importLabels(text) {
+  var data = JSON.parse(text);
+  var known = {};  // only pairs that exist in this pack
+  pack.vacancies.forEach(function (v) {
+    v.candidates.forEach(function (c) { known[keyOf(v, c)] = true; });
+  });
+  var count = 0;
+  data.labels.forEach(function (item) {
+    var key = item.vacancy_id + "|" + item.resume_id;
+    if (known[key] && [0, 1, 2].indexOf(item.label) !== -1) {
+      labels[key] = item.label;
+      count++;
+    }
+  });
+  saveToStorage();
+  render();
+  say("Загружено " + count + " меток");
+}
+
+function onFileChosen(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try { importLabels(reader.result); }
+    catch (e) { say("Не получилось прочитать файл."); }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+// ---------- screens and start ----------
+
+function showInstruction(visible) {
+  show("instruction", visible);
+  show("app", !visible);
+  if (visible) window.scrollTo(0, 0);
+}
+
+function onKey(event) {
+  if (!$("instruction").classList.contains("hidden")) return;
+  if (event.target.tagName === "SELECT") return;
+  if (["0", "1", "2"].indexOf(event.key) !== -1 && vacancy().candidates.length) {
+    setLabel(Number(event.key));
+  } else if (event.key === "ArrowLeft") goToResume(ri - 1);
+  else if (event.key === "ArrowRight") goToResume(ri + 1);
+}
+
+function connectButtons() {
+  document.querySelectorAll(".grade").forEach(function (button) {
+    button.onclick = function () {
+      if (vacancy().candidates.length) setLabel(Number(button.dataset.grade));
+    };
+  });
+  $("btnPrev").onclick = function () { goToResume(ri - 1); };
+  $("btnNext").onclick = function () { goToResume(ri + 1); };
+  $("btnUnlabeled").onclick = function () {
+    var i = firstUnlabeled(vacancy());
+    if (i !== -1) goToResume(i);
+  };
+  $("btnPrevVac").onclick = function () { goToVacancy(vi - 1); };
+  $("btnNextVac").onclick = function () { goToVacancy(vi + 1); };
+  $("btnNextVacancy").onclick = function () { goToVacancy(vi + 1); };
+  $("vacSelect").onchange = function () { goToVacancy(Number($("vacSelect").value)); };
+  $("btnHelp").onclick = function () { showInstruction(true); };
+  $("start").onclick = function () { showInstruction(false); };
+  $("btnSave").onclick = exportLabels;
+  $("btnLoad").onclick = function () { $("fileInput").click(); };
+  $("fileInput").onchange = onFileChosen;
+  document.addEventListener("keydown", onKey);
+}
+
+function start() {
+  var raw = $("pack").textContent.trim();
+  // the placeholder must appear once in this file, so compare only its start
+  if (raw.startsWith("__PACK")) {
+    $("notice").textContent = "Это шаблон. Откройте файл razmetka_<ваше имя>.html, который вам прислали.";
+    show("notice", true);
+    return;
+  }
+  pack = JSON.parse(raw);
+  if (pack.vacancies.length === 0) {
+    $("notice").textContent = "Для вас пока нет вакансий. Напишите " + pack.send_to + ".";
+    show("notice", true);
+    return;
+  }
+  loadFromStorage();
+  $("hello").textContent = "Привет, " + pack.labeler + "!";
+  $("fileName").textContent = "labels_" + pack.labeler + ".json";
+  document.querySelectorAll(".sendTo").forEach(function (node) { node.textContent = pack.send_to; });
+  connectButtons();
+  show("warn", !storageOk);
+  goToVacancy(firstUnfinishedVacancy());  // resume where the labeler stopped
+  showInstruction(totalDone() === 0);  // instruction on the very first open
+}
+
+start();
+</script>
+</body>
+</html>

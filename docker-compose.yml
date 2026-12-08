@@ -105,6 +105,9 @@ services:
     restart: unless-stopped
     environment:
       <<: *backend-env
+      PERSON_KEY_SECRET: ${PERSON_KEY_SECRET}
+    volumes:
+      - ./configs:/app/configs:ro
     depends_on:
       postgres:
         condition: service_healthy
