@@ -260,8 +260,9 @@ Terms used below (after removing duplicate posts):
 Skills mentioned fewer than `min_count` times (default 10) are not returned: such numbers are noise.
 All numbers in the examples are made up.
 
-A role is a profession: `backend`, `frontend`, `fullstack`, `mobile`, `data`, `devops`, `qa`, `design`, `management`, `other`.
-The final list is fixed after the data check.
+A role is a profession: `backend`, `frontend`, `fullstack`, `mobile`, `data`, `devops`, `qa`, `design`, `pm`, `other`.
+The final list is fixed after the data check. Roles have demand and a forecast only: resumes have no role,
+so `supply` and `gap_index` exist for skills only.
 
 ```ts
 interface Forecast {
@@ -271,7 +272,7 @@ interface Forecast {
   high: number;            // 80 % interval, upper bound
   model: string;           // "demand-forecast"
   version: string;         // e.g. "v1"
-  backtest_mae: number;    // mean error of the share on past years (0.012 = 1.2 percentage points)
+  backtest_mae: number;    // mean error of the share on the final check, the 2026 forecast (0.012 = 1.2 percentage points)
 }
 ```
 
@@ -331,8 +332,6 @@ Query: `sort` = `demand` | `growth` | `gap` (default `demand`), `quarter` (defau
     { "quarter": "2025-Q4", "demand": 58, "supply": 190 },
     { "quarter": "2026-Q4", "demand": 64, "supply": 210 }
   ],
-  "levels": { "junior": 0.35, "middle": 0.45, "senior": 0.20 },
-  "remote_share": 0.31,
   "yearly": [
     { "year": 2025, "demand": 230, "share": 0.21 },
     { "year": 2026, "demand": 252, "share": 0.22 }
@@ -348,6 +347,8 @@ Query: `sort` = `demand` | `growth` | `gap` (default `demand`), `quarter` (defau
 
 `series` is quarterly (demand and supply), `yearly` is the share of vacancies by year; the chart draws
 `yearly` as a line and `forecast` as a dashed point with its interval.
+The first year (2018, from July) and the latest year (up to the collection date) are incomplete:
+compare their `share` with other years, not their `demand`.
 
 `neighbors` come from the skill embeddings of the latest year: skills that appear in similar contexts,
 used for "what can replace a rare requirement".
