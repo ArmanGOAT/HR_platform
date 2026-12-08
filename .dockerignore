@@ -1,0 +1,9 @@
+# Build context of gateway, search and ingest (context: .). They only copy packages/ and services/,
+# so everything else stays out: personal data (resumes_pdfs/, data/, session.session), secrets (.env)
+# and big folders. Without this file Docker reads the whole repo, including iCloud placeholders.
+*
+!packages/
+!services/
+**/__pycache__
+**/node_modules
+**/.venv

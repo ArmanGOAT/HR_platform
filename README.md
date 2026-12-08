@@ -2,6 +2,8 @@
 
 A platform for matching IT candidates to job descriptions. Candidates upload their resumes;
 HR pastes a job description and gets the top 50 relevant candidates with an explanation of what matched.
+A market radar shows which skills and roles the Uzbek IT job market asks for, how many candidates have them,
+and forecasts demand for the next year.
 
 Course project, Artificial Intelligence [SOC4040], Inha University in Tashkent, Fall 2026.
 
@@ -65,7 +67,7 @@ docs/                  design doc, architecture, API contract
 infra/                 Postgres schema, MinIO bucket setup
 packages/hr_core/      shared preprocessing library
 services/              gateway, ingest, search, web
-offline/               bootstrap import, training, evaluation, index build
+offline/               bootstrap import, training, evaluation, index build, market radar
 notebooks/             data exploration and analysis
 reports/               experiment folders (config.json, metrics.json) and leaderboard.csv
 ```
