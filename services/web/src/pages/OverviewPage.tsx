@@ -5,6 +5,7 @@ import { Link } from "react-router";
 
 import { api } from "../api/client";
 import type { ServiceName } from "../api/types";
+import { ErrorNote } from "../components/ui";
 import { usePolling } from "../hooks/usePolling";
 
 const REFRESH_MS = 5000;
@@ -41,8 +42,25 @@ function StatusPill({ tone, children }: { tone: Tone; children: ReactNode }) {
   );
 }
 
+function CountsCard({ title, counts }: { title: string; counts: Record<string, number> }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <p className="text-sm text-slate-500">{title}</p>
+      <ul className="mt-1 text-sm">
+        {Object.entries(counts).map(([name, n]) => (
+          <li key={name} className="flex justify-between">
+            <span>{name}</span>
+            <b>{n}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function OverviewPage() {
   const { data: health, error, loading } = usePolling(api.health, REFRESH_MS);
+  const { data: stats, error: statsError } = usePolling(api.stats, REFRESH_MS);
 
   // Overall state: the gateway itself unreachable is worse than one service down behind it.
   let overall: { tone: Tone; text: string };
@@ -97,6 +115,25 @@ export default function OverviewPage() {
 
         {health && !error && (
           <p className="mt-3 text-xs text-slate-400 dark:text-slate-500">Gateway v{health.version}</p>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">Resumes</h2>
+        {statsError && (
+          <div className="mt-3">
+            <ErrorNote error={statsError} what="Resume statistics" />
+          </div>
+        )}
+        {stats && (
+          <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <p className="text-sm text-slate-500">Total</p>
+              <p className="text-2xl font-semibold">{stats.resumes.total}</p>
+            </div>
+            <CountsCard title="By status" counts={stats.resumes.by_status} />
+            <CountsCard title="By language" counts={stats.resumes.by_language} />
+          </div>
         )}
       </section>
 

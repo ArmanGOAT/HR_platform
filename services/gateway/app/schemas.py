@@ -1,7 +1,8 @@
 """Response shapes of the API (docs/API.md). FastAPI uses them to validate output and to build /docs."""
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ApiErrorBody(BaseModel):
@@ -57,3 +58,9 @@ class Health(BaseModel):
     status: str
     version: str
     services: dict[str, str]
+
+
+class FeedbackIn(BaseModel):
+    search_id: str = Field(min_length=1, max_length=64)
+    resume_id: str = Field(pattern=r"^[0-9a-f]{64}$")
+    label: Literal["relevant", "not_relevant"]

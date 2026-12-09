@@ -6,6 +6,7 @@ const HR_LINKS = [
   { to: "/", label: "Overview", end: true }, // end: "/" is active only on "/", not on every page
   { to: "/search", label: "Search", end: false },
   { to: "/resumes", label: "Resumes", end: false },
+  { to: "/market", label: "Market radar", end: false },
 ];
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {

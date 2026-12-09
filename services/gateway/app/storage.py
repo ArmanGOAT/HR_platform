@@ -29,3 +29,7 @@ def put_original(resume_id: str, data: bytes, content_type: str) -> None:
 
 def check() -> None:
     client().head_bucket(Bucket=settings.raw_bucket)
+
+
+def delete_original(resume_id: str) -> None:
+    client().delete_object(Bucket=settings.raw_bucket, Key=resume_id)  # S3 does not fail if the key is missing

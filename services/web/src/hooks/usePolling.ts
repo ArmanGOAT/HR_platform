@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 
 import { ApiError } from "../api/client";
 
-export function usePolling<T>(load: () => Promise<T>, intervalMs: number) {
+// `isDone` (optional): polling stops once it returns true for the latest result (e.g. resume is ready or failed).
+export function usePolling<T>(load: () => Promise<T>, intervalMs: number, isDone?: (data: T) => boolean) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -18,6 +19,7 @@ export function usePolling<T>(load: () => Promise<T>, intervalMs: number) {
         if (!stopped) {
           setData(result);
           setError(null);
+          if (isDone?.(result)) stopped = true; // enough: no more requests
         }
       } catch (exc) {
         if (!stopped) {
@@ -33,8 +35,8 @@ export function usePolling<T>(load: () => Promise<T>, intervalMs: number) {
       stopped = true;
       window.clearTimeout(timer);
     };
-    // `load` must be a stable function (e.g. api.health), otherwise polling restarts on every render.
-  }, [load, intervalMs]);
+    // `load` and `isDone` must be stable functions (e.g. api.health), otherwise polling restarts on every render.
+  }, [load, intervalMs, isDone]);
 
   return { data, error, loading: data === null && error === null };
 }
