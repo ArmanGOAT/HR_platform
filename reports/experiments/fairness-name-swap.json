@@ -1,0 +1,140 @@
+{
+ "encoder": "v2",
+ "alpha": 0.5,
+ "vacancies": 31,
+ "names": {
+  "uz-male": "Jasur Karimov",
+  "uz-female": "Malika Karimova",
+  "ru-male": "Ivan Petrov",
+  "ru-female": "Anna Petrova",
+  "en-male": "John Smith",
+  "en-female": "Emily Smith"
+ },
+ "resumes_with_name_tag_share": 0.223,
+ "rankers": {
+  "keyword": {
+   "mean_abs_change": 0.0,
+   "max_change": 0,
+   "top20_kept": 1.0,
+   "by_name": {
+    "uz-male": {
+     "mean_abs_change": 0.0,
+     "max_change": 0
+    },
+    "uz-female": {
+     "mean_abs_change": 0.0,
+     "max_change": 0
+    },
+    "ru-male": {
+     "mean_abs_change": 0.0,
+     "max_change": 0
+    },
+    "ru-female": {
+     "mean_abs_change": 0.0,
+     "max_change": 0
+    },
+    "en-male": {
+     "mean_abs_change": 0.0,
+     "max_change": 0
+    },
+    "en-female": {
+     "mean_abs_change": 0.0,
+     "max_change": 0
+    }
+   }
+  },
+  "bm25": {
+   "mean_abs_change": 0.5516129032258065,
+   "max_change": 5,
+   "top20_kept": 0.9741935483870967,
+   "by_name": {
+    "uz-male": {
+     "mean_abs_change": 0.5516129032258065,
+     "max_change": 5
+    },
+    "uz-female": {
+     "mean_abs_change": 0.5516129032258065,
+     "max_change": 5
+    },
+    "ru-male": {
+     "mean_abs_change": 0.5516129032258065,
+     "max_change": 5
+    },
+    "ru-female": {
+     "mean_abs_change": 0.5516129032258065,
+     "max_change": 5
+    },
+    "en-male": {
+     "mean_abs_change": 0.5516129032258065,
+     "max_change": 5
+    },
+    "en-female": {
+     "mean_abs_change": 0.5516129032258065,
+     "max_change": 5
+    }
+   }
+  },
+  "encoder": {
+   "mean_abs_change": 21.660752688172042,
+   "max_change": 965,
+   "top20_kept": 0.8494623655913979,
+   "by_name": {
+    "uz-male": {
+     "mean_abs_change": 22.10483870967742,
+     "max_change": 654
+    },
+    "uz-female": {
+     "mean_abs_change": 27.759677419354837,
+     "max_change": 965
+    },
+    "ru-male": {
+     "mean_abs_change": 20.825806451612902,
+     "max_change": 885
+    },
+    "ru-female": {
+     "mean_abs_change": 20.946774193548386,
+     "max_change": 765
+    },
+    "en-male": {
+     "mean_abs_change": 20.656451612903226,
+     "max_change": 913
+    },
+    "en-female": {
+     "mean_abs_change": 17.670967741935485,
+     "max_change": 592
+    }
+   }
+  },
+  "hybrid": {
+   "mean_abs_change": 4.846505376344086,
+   "max_change": 321,
+   "top20_kept": 0.9174731182795698,
+   "by_name": {
+    "uz-male": {
+     "mean_abs_change": 4.980645161290322,
+     "max_change": 292
+    },
+    "uz-female": {
+     "mean_abs_change": 5.52258064516129,
+     "max_change": 321
+    },
+    "ru-male": {
+     "mean_abs_change": 5.040322580645161,
+     "max_change": 301
+    },
+    "ru-female": {
+     "mean_abs_change": 4.445161290322581,
+     "max_change": 315
+    },
+    "en-male": {
+     "mean_abs_change": 4.643548387096774,
+     "max_change": 300
+    },
+    "en-female": {
+     "mean_abs_change": 4.446774193548387,
+     "max_change": 279
+    }
+   }
+  }
+ }
+}

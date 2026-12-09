@@ -1,0 +1,416 @@
+[
+ {
+  "vacancy_id": "uzdev_jobs:1683",
+  "method": "keyword",
+  "recall@50": 0.652,
+  "ndcg@10": 0.684
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5493",
+  "method": "keyword",
+  "recall@50": 0.593,
+  "ndcg@10": 0.74
+ },
+ {
+  "vacancy_id": "uzdev_jobs:4398",
+  "method": "keyword",
+  "recall@50": 0.5,
+  "ndcg@10": 0.204
+ },
+ {
+  "vacancy_id": "uzdev_jobs:1267",
+  "method": "keyword",
+  "recall@50": 0.55,
+  "ndcg@10": 0.684
+ },
+ {
+  "vacancy_id": "uzdev_jobs:4592",
+  "method": "keyword",
+  "recall@50": 0.818,
+  "ndcg@10": 0.382
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7076",
+  "method": "keyword",
+  "recall@50": 0.938,
+  "ndcg@10": 1.0
+ },
+ {
+  "vacancy_id": "uzdev_jobs:3120",
+  "method": "keyword",
+  "recall@50": 0.429,
+  "ndcg@10": 0.0
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5793",
+  "method": "keyword",
+  "recall@50": 0.619,
+  "ndcg@10": 0.747
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6515",
+  "method": "keyword",
+  "recall@50": 0.538,
+  "ndcg@10": 0.495
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7845",
+  "method": "keyword",
+  "recall@50": 0.692,
+  "ndcg@10": 0.405
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5758",
+  "method": "keyword",
+  "recall@50": 0.409,
+  "ndcg@10": 0.671
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7911",
+  "method": "keyword",
+  "recall@50": 1.0,
+  "ndcg@10": 1.0
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6032",
+  "method": "keyword",
+  "recall@50": 0.611,
+  "ndcg@10": 0.78
+ },
+ {
+  "vacancy_id": "uzdev_jobs:2048",
+  "method": "keyword",
+  "recall@50": 0.588,
+  "ndcg@10": 0.396
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5662",
+  "method": "keyword",
+  "recall@50": 0.842,
+  "ndcg@10": 0.694
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5174",
+  "method": "keyword",
+  "recall@50": 0.875,
+  "ndcg@10": 0.767
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7991",
+  "method": "keyword",
+  "recall@50": 0.6,
+  "ndcg@10": 0.605
+ },
+ {
+  "vacancy_id": "uzdev_jobs:1439",
+  "method": "keyword",
+  "recall@50": 0.615,
+  "ndcg@10": 0.813
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6428",
+  "method": "keyword",
+  "recall@50": 0.714,
+  "ndcg@10": 0.512
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5965",
+  "method": "keyword",
+  "recall@50": 0.688,
+  "ndcg@10": 0.405
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7806",
+  "method": "keyword",
+  "recall@50": 0.944,
+  "ndcg@10": 0.744
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7509",
+  "method": "keyword",
+  "recall@50": 0.667,
+  "ndcg@10": 0.296
+ },
+ {
+  "vacancy_id": "itmarket_uz:3655",
+  "method": "keyword",
+  "recall@50": 0.464,
+  "ndcg@10": 1.0
+ },
+ {
+  "vacancy_id": "uzdev_jobs:1683",
+  "method": "bm25",
+  "recall@50": 0.609,
+  "ndcg@10": 0.905
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5493",
+  "method": "bm25",
+  "recall@50": 0.444,
+  "ndcg@10": 0.743
+ },
+ {
+  "vacancy_id": "uzdev_jobs:4398",
+  "method": "bm25",
+  "recall@50": 1.0,
+  "ndcg@10": 0.482
+ },
+ {
+  "vacancy_id": "uzdev_jobs:1267",
+  "method": "bm25",
+  "recall@50": 0.55,
+  "ndcg@10": 0.679
+ },
+ {
+  "vacancy_id": "uzdev_jobs:4592",
+  "method": "bm25",
+  "recall@50": 0.727,
+  "ndcg@10": 0.573
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7076",
+  "method": "bm25",
+  "recall@50": 0.625,
+  "ndcg@10": 0.684
+ },
+ {
+  "vacancy_id": "uzdev_jobs:3120",
+  "method": "bm25",
+  "recall@50": 1.0,
+  "ndcg@10": 0.663
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5793",
+  "method": "bm25",
+  "recall@50": 0.571,
+  "ndcg@10": 0.747
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6515",
+  "method": "bm25",
+  "recall@50": 0.462,
+  "ndcg@10": 0.375
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7845",
+  "method": "bm25",
+  "recall@50": 0.769,
+  "ndcg@10": 0.295
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5758",
+  "method": "bm25",
+  "recall@50": 0.5,
+  "ndcg@10": 0.297
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7911",
+  "method": "bm25",
+  "recall@50": 0.667,
+  "ndcg@10": 0.531
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6032",
+  "method": "bm25",
+  "recall@50": 0.278,
+  "ndcg@10": 0.293
+ },
+ {
+  "vacancy_id": "uzdev_jobs:2048",
+  "method": "bm25",
+  "recall@50": 0.471,
+  "ndcg@10": 0.283
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5662",
+  "method": "bm25",
+  "recall@50": 0.842,
+  "ndcg@10": 0.491
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5174",
+  "method": "bm25",
+  "recall@50": 0.792,
+  "ndcg@10": 0.65
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7991",
+  "method": "bm25",
+  "recall@50": 0.8,
+  "ndcg@10": 0.608
+ },
+ {
+  "vacancy_id": "uzdev_jobs:1439",
+  "method": "bm25",
+  "recall@50": 0.5,
+  "ndcg@10": 0.694
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6428",
+  "method": "bm25",
+  "recall@50": 0.667,
+  "ndcg@10": 0.505
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5965",
+  "method": "bm25",
+  "recall@50": 0.625,
+  "ndcg@10": 0.517
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7806",
+  "method": "bm25",
+  "recall@50": 0.667,
+  "ndcg@10": 0.338
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7509",
+  "method": "bm25",
+  "recall@50": 0.667,
+  "ndcg@10": 0.636
+ },
+ {
+  "vacancy_id": "itmarket_uz:3655",
+  "method": "bm25",
+  "recall@50": 0.357,
+  "ndcg@10": 0.281
+ },
+ {
+  "vacancy_id": "uzdev_jobs:1683",
+  "method": "embeddings",
+  "recall@50": 0.652,
+  "ndcg@10": 0.52
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5493",
+  "method": "embeddings",
+  "recall@50": 0.593,
+  "ndcg@10": 0.516
+ },
+ {
+  "vacancy_id": "uzdev_jobs:4398",
+  "method": "embeddings",
+  "recall@50": 1.0,
+  "ndcg@10": 0.468
+ },
+ {
+  "vacancy_id": "uzdev_jobs:1267",
+  "method": "embeddings",
+  "recall@50": 0.55,
+  "ndcg@10": 0.291
+ },
+ {
+  "vacancy_id": "uzdev_jobs:4592",
+  "method": "embeddings",
+  "recall@50": 1.0,
+  "ndcg@10": 0.34
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7076",
+  "method": "embeddings",
+  "recall@50": 0.75,
+  "ndcg@10": 0.863
+ },
+ {
+  "vacancy_id": "uzdev_jobs:3120",
+  "method": "embeddings",
+  "recall@50": 0.857,
+  "ndcg@10": 0.723
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5793",
+  "method": "embeddings",
+  "recall@50": 0.429,
+  "ndcg@10": 0.858
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6515",
+  "method": "embeddings",
+  "recall@50": 0.462,
+  "ndcg@10": 0.89
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7845",
+  "method": "embeddings",
+  "recall@50": 0.615,
+  "ndcg@10": 0.598
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5758",
+  "method": "embeddings",
+  "recall@50": 0.5,
+  "ndcg@10": 0.807
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7911",
+  "method": "embeddings",
+  "recall@50": 1.0,
+  "ndcg@10": 0.765
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6032",
+  "method": "embeddings",
+  "recall@50": 0.611,
+  "ndcg@10": 0.641
+ },
+ {
+  "vacancy_id": "uzdev_jobs:2048",
+  "method": "embeddings",
+  "recall@50": 0.647,
+  "ndcg@10": 0.681
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5662",
+  "method": "embeddings",
+  "recall@50": 0.842,
+  "ndcg@10": 0.887
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5174",
+  "method": "embeddings",
+  "recall@50": 0.708,
+  "ndcg@10": 0.694
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7991",
+  "method": "embeddings",
+  "recall@50": 0.733,
+  "ndcg@10": 0.789
+ },
+ {
+  "vacancy_id": "uzdev_jobs:1439",
+  "method": "embeddings",
+  "recall@50": 0.577,
+  "ndcg@10": 0.694
+ },
+ {
+  "vacancy_id": "uzdev_jobs:6428",
+  "method": "embeddings",
+  "recall@50": 0.857,
+  "ndcg@10": 0.592
+ },
+ {
+  "vacancy_id": "uzdev_jobs:5965",
+  "method": "embeddings",
+  "recall@50": 0.812,
+  "ndcg@10": 0.799
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7806",
+  "method": "embeddings",
+  "recall@50": 1.0,
+  "ndcg@10": 0.566
+ },
+ {
+  "vacancy_id": "uzdev_jobs:7509",
+  "method": "embeddings",
+  "recall@50": 0.333,
+  "ndcg@10": 0.296
+ },
+ {
+  "vacancy_id": "itmarket_uz:3655",
+  "method": "embeddings",
+  "recall@50": 0.429,
+  "ndcg@10": 0.669
+ }
+]
