@@ -92,6 +92,7 @@ services:
       SERVING_CONFIG: /app/configs/serving.json
     volumes:
       - ./configs:/app/configs:ro
+      - ./models:/app/models:ro   # encoder weights; without them only keyword and bm25 are offered
     depends_on:
       postgres:
         condition: service_healthy
