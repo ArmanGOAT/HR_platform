@@ -1,8 +1,10 @@
 import io
 import unittest
+from unittest import mock
 
 from docx import Document
 
+from hr_core import extract
 from hr_core.extract import ExtractError, extract_text
 
 
@@ -38,7 +40,8 @@ class ExtractTest(unittest.TestCase):
         self.assertIn("Python developer", r.text)
 
     def test_pdf_without_letters_is_a_scan(self):
-        self.assertFalse(extract_text(make_pdf(["12 34"]), "pdf").has_text_layer)
+        with mock.patch.object(extract, "ocr_available", return_value=False):
+            self.assertFalse(extract_text(make_pdf(["12 34"]), "pdf").has_text_layer)
 
     def test_docx_paragraphs_and_tables(self):
         doc = Document()
@@ -50,9 +53,57 @@ class ExtractTest(unittest.TestCase):
         self.assertIn("Dilnoza Karimova", r.text)
         self.assertIn("Skills table cell", r.text)
 
-    def test_images_have_no_text_layer(self):
-        for kind in ("png", "jpg"):
-            self.assertFalse(extract_text(b"\x89PNG....", kind).has_text_layer)
+    def test_images_without_ocr_have_no_text_layer(self):
+        with mock.patch.object(extract, "ocr_available", return_value=False):
+            for kind in ("png", "jpg"):
+                self.assertFalse(extract_text(b"\x89PNG....", kind).has_text_layer)
+
+    def test_scan_without_ocr_stays_a_scan(self):
+        with mock.patch.object(extract, "ocr_available", return_value=False):
+            r = extract_text(make_pdf(["12 34"]), "pdf")
+        self.assertFalse(r.has_text_layer)
+        self.assertFalse(r.ocr_used)
+
+    def test_scan_with_ocr_uses_ocr_text(self):
+        with mock.patch.object(extract, "ocr_available", return_value=True), \
+                mock.patch.object(extract, "_pdf_page_images", return_value=["page"]), \
+                mock.patch.object(extract, "_ocr_images", return_value="Python Django developer"):
+            r = extract_text(make_pdf(["12 34"]), "pdf")
+        self.assertTrue(r.has_text_layer)
+        self.assertTrue(r.ocr_used)
+        self.assertEqual(r.text, "Python Django developer")
+
+    def test_pdf_with_text_skips_ocr(self):
+        pdf = make_pdf(["Python developer with five years of experience in web services"])
+        with mock.patch.object(extract, "ocr_available", return_value=True), \
+                mock.patch.object(extract, "_ocr") as ocr:
+            r = extract_text(pdf, "pdf")
+        ocr.assert_not_called()
+        self.assertFalse(r.ocr_used)
+
+    def test_image_with_ocr(self):
+        with mock.patch.object(extract, "ocr_available", return_value=True), \
+                mock.patch("PIL.Image.open", return_value="image"), \
+                mock.patch.object(extract, "_ocr_images", return_value="Some text"):
+            r = extract_text(b"fake image bytes", "png")
+        self.assertTrue(r.ocr_used)
+        self.assertEqual(r.text, "Some text")
+
+    @unittest.skipUnless(extract.ocr_available(), "tesseract is not installed")
+    def test_real_ocr_on_generated_image(self):
+        from PIL import Image, ImageDraw, ImageFont
+
+        image = Image.new("L", (900, 160), 255)
+        try:
+            font = ImageFont.load_default(size=48)
+        except TypeError:  # old Pillow
+            font = ImageFont.load_default()
+        ImageDraw.Draw(image).text((20, 50), "Python Django developer", fill=0, font=font)
+        buf = io.BytesIO()
+        image.save(buf, format="PNG")
+        r = extract_text(buf.getvalue(), "png")
+        self.assertTrue(r.ocr_used)
+        self.assertIn("Django", r.text)
 
     def test_garbage_raises_extract_error(self):
         for kind in ("pdf", "docx", "exe"):

@@ -1,10 +1,12 @@
 FROM python:3.12-slim
-# Tesseract OCR will be added here when the OCR step is implemented:
-#   RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr && rm -rf /var/lib/apt/lists/*
+# Tesseract OCR for scanned resumes (English comes with the main package)
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-rus \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-# shared preprocessing: the same code as in search and the offline branch (extract extra: pypdf, python-docx)
+# shared preprocessing: the same code as in search and the offline branch
+# (extract extra: pypdf, python-docx; ocr extra: pymupdf, pytesseract, pillow)
 COPY packages/hr_core /packages/hr_core
-RUN pip install --no-cache-dir "/packages/hr_core[extract]"
+RUN pip install --no-cache-dir "/packages/hr_core[extract,ocr]"
 COPY services/ingest/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY services/ingest/worker.py services/ingest/store.py ./

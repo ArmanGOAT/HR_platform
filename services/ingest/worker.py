@@ -44,6 +44,7 @@ def process_job(job: dict, queue, s3, secret: str, skills) -> None:
         if not store.set_status(conn, resume_id, "processing"):
             log.warning("resume %s not found, job skipped", short)
             return
+    started = time.monotonic()
     data, kind = store.download_original(s3, resume_id)
     result = process_resume(data, kind, secret, skills) if kind else None
 
@@ -51,11 +52,12 @@ def process_job(job: dict, queue, s3, secret: str, skills) -> None:
         if result is None or result.status == "failed":
             error = result.error if result else "broken_file"  # unknown file type
             store.set_status(conn, resume_id, "failed", error)  # a property of the file: no retry
-            log.info("resume %s failed: %s", short, error)
+            log.info("resume %s failed: %s (%.1f s)", short, error, time.monotonic() - started)
             return
         store.save_ready(conn, resume_id, result)
     queue.publish("resume.ready", json.dumps({"resume_id": resume_id}))
-    log.info("resume %s ready: %d chunks, %d skills", short, len(result.chunks), len(result.skills))
+    log.info("resume %s ready: %d chunks, %d skills, ocr=%s, %.1f s",
+             short, len(result.chunks), len(result.skills), result.ocr_used, time.monotonic() - started)
 
 
 def handle_error(job: dict, queue, exc: Exception) -> None:

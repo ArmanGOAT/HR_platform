@@ -1,6 +1,8 @@
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from hr_core import extract
 from hr_core.pipeline import process_resume
 from hr_core.skills import load_skills
 
@@ -27,9 +29,10 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("experience", [c.section for c in r.chunks])
 
     def test_failures(self):
-        self.assertEqual(process_resume(b"\x89PNG", "png", "s", INDEX).error, "needs_ocr")
         self.assertEqual(process_resume(b"junk", "pdf", "s", INDEX).error, "broken_file")
-        self.assertEqual(process_resume(make_pdf(["1 2"]), "pdf", "s", INDEX).error, "needs_ocr")
+        with mock.patch.object(extract, "ocr_available", return_value=False):  # scans stay needs_ocr
+            self.assertEqual(process_resume(b"\x89PNG", "png", "s", INDEX).error, "needs_ocr")
+            self.assertEqual(process_resume(make_pdf(["1 2"]), "pdf", "s", INDEX).error, "needs_ocr")
 
 
 if __name__ == "__main__":

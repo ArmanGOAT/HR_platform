@@ -41,6 +41,6 @@ def process_resume(data: bytes, kind: str, secret: str, skills: SkillIndex) -> P
     language = detect_language(anon.text)
     return Processed(
         status="ready", language=language, supported=language == "en", pages=extracted.pages,
-        person_key=key, text=anon.text, chunks=split_sections(anon.text),
+        ocr_used=extracted.ocr_used, person_key=key, text=anon.text, chunks=split_sections(anon.text),
         skills=extract_skills(anon.text, skills), name_found=anon.name_found, counts=anon.counts,
     )

@@ -28,3 +28,11 @@ docker compose run --rm -v ./resumes_pdfs:/data/resumes_pdfs:ro -v ./offline/boo
 ```
 
 Then the same command without `--limit 20`.
+
+## 3. Re-process scans after enabling OCR
+
+Resumes that failed with `needs_ocr` go back to the queue (the worker now reads them with Tesseract):
+
+```
+docker compose run --rm -v ./offline/bootstrap:/bootstrap:ro ingest python /bootstrap/requeue_failed.py
+```
