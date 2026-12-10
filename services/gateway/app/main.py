@@ -269,10 +269,13 @@ def market_overview() -> dict:
         resumes = db.resume_dates(conn)
 
     sources = []
-    for key, value in meta.items():  # source_<id> = "items|from|to"
-        if key.startswith("source_"):
+    for key, value in meta.items():  # source_<id> / external_<id> = "items|from|to"
+        prefix, _, source_id = key.partition("_")
+        if prefix in ("source", "external"):
             items, first, last = value.split("|")
-            sources.append({"id": key[7:], "kind": "telegram", "side": "demand",
+            # vacancies come from Telegram; external open data (weather, World Bank, ...) is only context
+            kind, side = ("telegram", "demand") if prefix == "source" else ("open data", "context")
+            sources.append({"id": source_id, "kind": kind, "side": side,
                             "items": int(items), "from": first, "to": last})
     if resumes["n"]:
         sources.append({"id": "resumes", "kind": "platform", "side": "supply", "items": resumes["n"],

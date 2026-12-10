@@ -76,6 +76,15 @@ CREATE TABLE IF NOT EXISTS market_meta (
     value TEXT NOT NULL
 );
 
+-- external open data (weather, World Bank, CBU, Stack Overflow, GitHub, hh.uz): numbers only
+CREATE TABLE IF NOT EXISTS market_external (
+    source TEXT NOT NULL,
+    series TEXT NOT NULL,
+    period TEXT NOT NULL,
+    value  DOUBLE PRECISION NOT NULL,
+    PRIMARY KEY (source, series, period)
+);
+
 CREATE INDEX IF NOT EXISTS vacancies_year_idx ON vacancies (year);
 CREATE INDEX IF NOT EXISTS vacancies_quarter_idx ON vacancies (quarter);
 CREATE INDEX IF NOT EXISTS market_quarterly_kind_idx ON market_quarterly (kind, name);

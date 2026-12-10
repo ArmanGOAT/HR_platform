@@ -23,6 +23,7 @@ import forecast
 import parse
 import reports
 import role_models
+from external import collect_all, experiments as external_experiments
 
 VERSION = "v1"
 
@@ -43,6 +44,15 @@ def parse_vacancies(posts):
                   "role": tag_role or parse.ROLES[model_role], "role_source": "hashtag" if tag_role else "model"})
         vacancies.append(v)
     return vacancies, experiments
+
+
+def external_meta(rows):
+    """external_<source> = "rows|first period|last period" (not source_*: the gateway would show it as a Telegram channel)."""
+    out = {}
+    for source in sorted({r[0] for r in rows}):
+        periods = sorted(r[2] for r in rows if r[0] == source and r[2][:1].isdigit())
+        out[f"external_{source}"] = f"{sum(r[0] == source for r in rows)}|{periods[0] if periods else 'now'}|{periods[-1] if periods else 'now'}"
+    return out
 
 
 def main():
@@ -71,6 +81,8 @@ def main():
     reports.write_role_parser(experiments, vacancies, posts)
     reports.write_forecast(result, yearly)
     reports.print_summary(vacancies, yearly, result)
+    external_rows, _ = collect_all.collect()          # open data, cached in data/market/external/
+    external_experiments.run(yearly, external_rows)
 
     if args.no_db:
         return
@@ -84,7 +96,8 @@ def main():
             "last_post": max(v["posted_at"] for v in vacancies),
             **{f"source_{c}": f"{n}|{min(v['posted_at'] for v in vacancies if v['channel'] == c)[:7]}|"
                               f"{max(v['posted_at'] for v in vacancies if v['channel'] == c)[:7]}"
-               for c, n in sources.items()}}
+               for c, n in sources.items()},
+            **external_meta(external_rows)}
     db.reload({
         "vacancies": (vac_cols, [[v[c] for c in vac_cols] for v in vacancies]),
         "market_quarterly": (["quarter", "kind", "name"] + agg_cols,
@@ -97,6 +110,7 @@ def main():
                               f["model"], VERSION, f["backtest_mae"]] for f in result["forecast"]]),
         "skill_neighbors": (["skill", "neighbor", "similarity", "year"],
                             [[n["skill"], n["neighbor"], n["similarity"], n["year"]] for n in neighbors]),
+        "market_external": (["source", "series", "period", "value"], [list(r) for r in external_rows]),
         "market_meta": (["key", "value"], [[k, v] for k, v in meta.items()]),
     })
     print("Postgres tables reloaded")
