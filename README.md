@@ -12,6 +12,7 @@ Course project, Artificial Intelligence [SOC4040], Inha University in Tashkent, 
 | [docs/DESIGN_DOC.md](docs/DESIGN_DOC.md) | Problem space and solution space, with the results (in Russian) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Services, storage, flows, deployment (in Russian) |
 | [docs/API.md](docs/API.md) | Contract between the web app and the gateway |
+| [docs/SETUP.md](docs/SETUP.md) | Step-by-step local setup for the team, with the data bundle (in Russian) |
 
 What is built: upload (PDF, DOCX, scans and photos through OCR), anonymization, search with five rankers
 (keyword, own BM25, own encoder, hybrid, learning-to-rank; default `ltr`, which does not use the encoder because the name-swap fairness test blocked the encoder variant) with matched and missing skills and highlights,
