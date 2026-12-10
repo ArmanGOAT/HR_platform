@@ -1,9 +1,59 @@
 /* Tailwind generates only the utility classes the components actually use. */
 @import "tailwindcss";
 
+/* The palette "sage and sand", defined once. Use it as bg-sage, text-ink, border-line, ... */
+@theme {
+  --color-milk: #f7f5f0; /* page background */
+  --color-line: #ece8e0; /* borders */
+  --color-ink: #3f4a45; /* text */
+  --color-muted: #7a847f; /* secondary text */
+  --color-sage: #6b9080; /* accent */
+  --color-sage-dark: #5a7d6e; /* accent on hover, accent text */
+  --color-sage-light: #a4c3b2;
+  --color-sage-tint: #e3eee8;
+  --color-sand: #e9d8c4;
+  --color-clay: #c98b7a; /* error */
+  --color-clay-dark: #a8654f;
+  --color-amber-soft: #d9b26f; /* warning */
+}
+
 @layer base {
-  /* Light by default; dark colors when the system is in dark mode (the "dark:" classes). */
   body {
-    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-milk text-ink antialiased;
+  }
+}
+
+/* ---- Soft motion. Everything is switched off for people who asked for less motion. ---- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.page-enter { animation: fade-up 300ms ease-out; }
+.fade-in { animation: fade-up 400ms ease-out backwards; } /* set animationDelay in style for a stagger */
+.draw-in { stroke-dasharray: 1; animation: draw 800ms ease-out; } /* needs pathLength="1" on the line */
+.grow-x { transform-origin: left; animation: grow 700ms ease-out; }
+.shimmer {
+  background: linear-gradient(90deg, #ece8e0 30%, #f7f5f0 50%, #ece8e0 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

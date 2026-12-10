@@ -40,9 +40,9 @@ export default function ResumeDetailPage() {
   if (!resume) return <Loading />;
 
   return (
-    <div className="space-y-6">
-      <Link to="/resumes" className="text-sm text-slate-500 hover:underline">← All resumes</Link>
-      <PageTitle title={resume.title ?? `Resume ${resume.id.slice(0, 8)}`} />
+    <div className="mx-auto max-w-4xl space-y-6">
+      <Link to="/resumes" className="mb-2 inline-block text-sm text-muted hover:text-sage-dark">← All resumes</Link>
+      <PageTitle title={resume.title ?? `Resume ${resume.id.slice(0, 8)}`} subtitle="Anonymized resume card" />
 
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -53,9 +53,9 @@ export default function ResumeDetailPage() {
           {resume.ocr_used && <Pill>text from OCR</Pill>}
           {resume.status === "ready" && !resume.supported && <Pill tone="amber">not searchable (English only for now)</Pill>}
         </div>
-        {resume.status === "failed" && <p className="text-sm text-red-600 dark:text-red-400">{failReason(resume.error)}</p>}
+        {resume.status === "failed" && <p className="text-sm text-clay-dark">{failReason(resume.error)}</p>}
         {(resume.status === "queued" || resume.status === "processing") && (
-          <p className="text-sm text-slate-500">Still processing, this page updates by itself.</p>
+          <p className="text-sm text-muted">Still processing, this page updates by itself.</p>
         )}
         {resume.skills.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -69,7 +69,7 @@ export default function ResumeDetailPage() {
         if (chunks.length === 0) return null;
         return (
           <Card key={section}>
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{section}</h2>
+            <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted">{section}</h2>
             <div className="space-y-3">
               {chunks.map((c) => <p key={c.id} className="whitespace-pre-line text-sm">{c.text}</p>)}
             </div>
@@ -84,7 +84,7 @@ export default function ResumeDetailPage() {
           <div className="space-y-3">
             <p className="text-sm">Delete this resume from the database, the file storage and the search index? This cannot be undone.</p>
             <div className="flex gap-2">
-              <button className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-500" onClick={remove}>
+              <button className="rounded-md bg-clay-dark px-3 py-1.5 text-sm shadow-sm font-medium text-white hover:bg-clay" onClick={remove}>
                 Yes, delete
               </button>
               <button className={buttonLightClass} onClick={() => setConfirming(false)}>Cancel</button>
