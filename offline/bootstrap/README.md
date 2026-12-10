@@ -31,7 +31,7 @@ Then the same command without `--limit 20`.
 
 ## 3. Re-process scans after enabling OCR
 
-Resumes that failed with `needs_ocr` go back to the queue (the worker now reads them with Tesseract):
+OCR is on in the ingest worker (Tesseract `eng+rus`, up to 5 pages, 25 s per resume, `ocr_used` is saved). Resumes that failed with `needs_ocr` go back to the queue:
 
 ```
 docker compose run --rm -v ./offline/bootstrap:/bootstrap:ro ingest python /bootstrap/requeue_failed.py
