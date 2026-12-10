@@ -1,5 +1,5 @@
 {
-  "ranker": "keyword",
+  "ranker": "ltr",
   "encoder_version": "v2",
   "hybrid_alpha": 0.5,
   "index_version": null

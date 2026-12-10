@@ -135,6 +135,37 @@
      "max_change": 279
     }
    }
+  },
+  "ltr": {
+   "mean_abs_change": 0.18924731182795698,
+   "max_change": 3,
+   "top20_kept": 0.9946236559139785,
+   "by_name": {
+    "uz-male": {
+     "mean_abs_change": 0.19838709677419356,
+     "max_change": 3
+    },
+    "uz-female": {
+     "mean_abs_change": 0.19838709677419356,
+     "max_change": 3
+    },
+    "ru-male": {
+     "mean_abs_change": 0.17580645161290323,
+     "max_change": 3
+    },
+    "ru-female": {
+     "mean_abs_change": 0.17903225806451614,
+     "max_change": 3
+    },
+    "en-male": {
+     "mean_abs_change": 0.18548387096774194,
+     "max_change": 3
+    },
+    "en-female": {
+     "mean_abs_change": 0.19838709677419356,
+     "max_change": 3
+    }
+   }
   }
  }
 }

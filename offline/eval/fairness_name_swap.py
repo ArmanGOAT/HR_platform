@@ -8,6 +8,7 @@ chunk vectors) and look at the places of those 20 resumes. The rankers are the s
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+os.environ.setdefault("MODELS_DIR", str(ROOT / "models"))  # the ltr ranker reads its weights from here
 sys.path.insert(0, str(ROOT / "packages" / "hr_core"))  # the repo copy, not an old installed one
 sys.path.insert(0, str(ROOT / "services" / "search"))
 sys.path.insert(0, str(Path(__file__).parent))

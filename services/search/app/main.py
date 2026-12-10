@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from .index import IndexHolder
 from .rankers import RANKERS
+from .rankers.ltr import FEATURES, candidate_features
 from .search import run_search, understand
 
 VERSION = "0.2.0"
@@ -70,6 +71,13 @@ def rankers() -> dict:
     items = [{"id": r.id, "name": r.name, "version": r.version, "description": r.description}
              for r in RANKERS.values() if r.available(holder.index)]
     return {"default": SERVING["ranker"], "items": items}
+
+
+@app.post("/features")
+def features(req: SearchRequest):
+    """Internal (the gateway does not proxy it): candidates of a query and their feature numbers, for training."""
+    ids, x = candidate_features(understand(req.query, SKILLS), holder.index)
+    return {"names": FEATURES, "ids": ids, "x": x.round(6).tolist()}
 
 
 @app.post("/search")

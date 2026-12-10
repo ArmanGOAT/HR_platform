@@ -9,6 +9,7 @@ from app.bm25 import BM25
 from app.index import Chunk, Index, Resume
 from app.rankers import RANKERS
 from app.rankers.encoder import mix
+from app.rankers.ltr import FEATURES, LtrRanker, candidate_features
 from app.search import run_search, skill_match, understand
 
 SKILLS = build_index({"Python": [], "Django": [], "C++": [], "Docker": [], "PostgreSQL": ["Postgres"]})
@@ -106,6 +107,32 @@ class HybridTest(unittest.TestCase):
         self.assertFalse(RANKERS["encoder"].available(index))
         self.assertFalse(RANKERS["hybrid"].available(index))
         self.assertTrue(RANKERS["bm25"].available(index))
+
+
+class LtrTest(unittest.TestCase):
+    def setUp(self):
+        self.index = make_index()
+        self.query = understand("We need Python and Django, Postgres is a plus", SKILLS)
+
+    def test_features_by_hand(self):
+        ids, x = candidate_features(self.query, self.index)
+        row = dict(zip(FEATURES, x[ids.index("b")]))  # b lists Python and Django: 2 of 3 skills
+        self.assertEqual((row["matched"], row["missing"]), (2.0, 1.0))
+        self.assertAlmostEqual(row["coverage"], 2 / 3)
+        self.assertEqual(row["bm25"], 1.0)  # best BM25 in the candidate set after min-max
+
+    def test_score_is_weights_times_standardised_features(self):
+        ranker = LtrRanker()
+        ranker.model = {"features": ["matched", "bm25"], "mean": [1, 0], "std": [2, 1], "weights": [1, 0]}
+        scores = ranker.score(self.query, self.index)
+        self.assertAlmostEqual(scores["b"], (2 - 1) / 2)
+        self.assertAlmostEqual(scores["a"], 0.0)  # one matched skill = the mean
+        self.assertNotIn("d", scores)  # no skill, no bm25 hit: not a candidate
+
+    def test_hidden_without_weights(self):
+        ranker = LtrRanker()
+        ranker.model = None
+        self.assertFalse(ranker.available(self.index))
 
 
 if __name__ == "__main__":

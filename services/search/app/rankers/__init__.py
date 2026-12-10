@@ -31,6 +31,7 @@ class Ranker:
 from .bm25 import Bm25Ranker  # noqa: E402
 from .encoder import EncoderRanker, HybridRanker  # noqa: E402
 from .keyword import KeywordRanker  # noqa: E402
+from .ltr import LtrRanker  # noqa: E402
 
 # encoder and hybrid report available() = False when the encoder files were not found
-RANKERS: dict[str, Ranker] = {r.id: r for r in (KeywordRanker(), Bm25Ranker(), EncoderRanker(), HybridRanker())}
+RANKERS: dict[str, Ranker] = {r.id: r for r in (KeywordRanker(), Bm25Ranker(), EncoderRanker(), HybridRanker(), LtrRanker())}
